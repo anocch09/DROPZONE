@@ -1,0 +1,514 @@
+<UserControl x:Class="DROPZONE.Views.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:vm="clr-namespace:DROPZONE.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:HomeViewModel}"
+             AllowDrop="True"
+             DragEnter="OnDragEnter"
+             DragOver="OnDragOver"
+             DragLeave="OnDragLeave"
+             Drop="OnDrop"
+             Style="{StaticResource PageFadeStyle}">
+
+    <Grid Margin="18,6,18,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="138" />
+        </Grid.RowDefinitions>
+
+        <!-- TOP CARD: Send files -->
+        <Border Grid.Row="0"
+                CornerRadius="22"
+                Background="#1B1D1B"
+                BorderBrush="#363B36"
+                BorderThickness="1"
+                ClipToBounds="True">
+            <Grid>
+                <!-- Subtle inner green glow clipped cleanly to rounded card -->
+                <Rectangle RadiusX="22"
+                           RadiusY="22"
+                           Fill="{StaticResource CardInnerGlowBrush}"
+                           IsHitTestVisible="False" />
+
+                <StackPanel Margin="20,20,20,18">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Rounded square green + button -->
+                        <Button Grid.Column="0"
+                                Style="{StaticResource PrimaryPlusButtonStyle}"
+                                Command="{Binding PickFilesCommand}"
+                                ToolTip="Select files to send">
+                            <Path Data="{StaticResource PlusGeometry}"
+                                  Stroke="#151915"
+                                  StrokeThickness="2.8"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  Width="22"
+                                  Height="22"
+                                  Stretch="Uniform" />
+                        </Button>
+
+                        <!-- Heading & subtitle -->
+                        <StackPanel Grid.Column="1"
+                                    Margin="18,0,10,0"
+                                    VerticalAlignment="Center">
+                            <TextBlock Text="Send files"
+                                       FontFamily="{StaticResource DisplaySerifFont}"
+                                       FontSize="27"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource MainTextBrush}" />
+                            <TextBlock Text="Drag &amp; drop files or folders"
+                                       Margin="0,3,0,0"
+                                       FontFamily="{StaticResource MonoUiFont}"
+                                       FontSize="11.5"
+                                       Foreground="{StaticResource SecondaryTextBrush}" />
+                        </StackPanel>
+
+                        <!-- Send paper-plane button -->
+                        <Button Grid.Column="2"
+                                Style="{StaticResource SendActionButtonStyle}"
+                                Command="{Binding SendCommand}"
+                                VerticalAlignment="Center"
+                                ToolTip="Send to selected device">
+                            <Path Data="{StaticResource SendPlaneGeometry}"
+                                  Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                  StrokeThickness="1.7"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  StrokeLineJoin="Round"
+                                  Width="19"
+                                  Height="19"
+                                  Stretch="Uniform" />
+                        </Button>
+                    </Grid>
+
+                    <!-- Storage info + selected recipient / folder shortcut -->
+                    <Grid Margin="0,18,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Path Data="{StaticResource DriveGeometry}"
+                                  Stroke="{StaticResource SecondaryTextBrush}"
+                                  StrokeThickness="1.4"
+                                  StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round"
+                                  StrokeLineJoin="Round"
+                                  Width="14"
+                                  Height="13"
+                                  Stretch="Uniform"
+                                  Margin="2,0,9,0" />
+                            <TextBlock Text="{Binding AvailableStorageText}"
+                                       FontFamily="{StaticResource MonoUiFont}"
+                                       FontSize="11.5"
+                                       Foreground="{StaticResource SecondaryTextBrush}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Visibility="{Binding HasSelectedRecipient, Converter={StaticResource BoolToVis}}"
+                                    Background="#1F3023"
+                                    BorderBrush="#3D6746"
+                                    BorderThickness="1"
+                                    CornerRadius="9"
+                                    Padding="8,3"
+                                    Margin="0,0,6,0">
+                                <TextBlock FontSize="11"
+                                           Foreground="{StaticResource AccentGreenBrush}">
+                                    <Run Text="To: " />
+                                    <Run Text="{Binding SelectedRecipient.Name, Mode=OneWay}" FontWeight="SemiBold" />
+                                </TextBlock>
+                            </Border>
+
+                            <Button Command="{Binding PickFolderCommand}"
+                                    ToolTip="Add an entire folder"
+                                    Cursor="Hand"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Padding="4,2">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <StackPanel Orientation="Horizontal" Opacity="0.82">
+                                            <Path Data="{StaticResource FolderGeometry}"
+                                                  Stroke="{StaticResource SecondaryTextBrush}"
+                                                  StrokeThickness="1.4"
+                                                  Width="13"
+                                                  Height="12"
+                                                  Stretch="Uniform"
+                                                  Margin="0,0,5,0" />
+                                            <TextBlock Text="+ Folder"
+                                                       FontSize="11"
+                                                       Foreground="{StaticResource SecondaryTextBrush}" />
+                                        </StackPanel>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Queued Files Strip (only visible when items are selected/dropped) -->
+                    <Border Visibility="{Binding HasQueuedItems, Converter={StaticResource BoolToVis}}"
+                            Margin="0,14,0,0"
+                            Padding="10,8"
+                            CornerRadius="12"
+                            Background="#151715"
+                            BorderBrush="#2E332E"
+                            BorderThickness="1">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,6">
+                                <TextBlock Text="{Binding QueuedSummaryText}"
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource AccentGreenBrush}" />
+                                <Button Style="{StaticResource InlineTextButtonStyle}"
+                                        Content="Clear"
+                                        Command="{Binding ClearQueueCommand}"
+                                        HorizontalAlignment="Right" />
+                            </Grid>
+
+                            <ScrollViewer MaxHeight="96" VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding QueuedItems}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Margin="0,2"
+                                                    Padding="8,5"
+                                                    CornerRadius="8"
+                                                    Background="#202320"
+                                                    BorderBrush="#323732"
+                                                    BorderThickness="1">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+
+                                                    <TextBlock Text="{Binding Name}"
+                                                               FontSize="11.5"
+                                                               Foreground="{StaticResource MainTextBrush}"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               VerticalAlignment="Center" />
+
+                                                    <TextBlock Grid.Column="1"
+                                                               Margin="8,0,8,0"
+                                                               FontSize="10.5"
+                                                               Foreground="{StaticResource SecondaryTextBrush}"
+                                                               VerticalAlignment="Center">
+                                                        <Run Text="{Binding FileType, Mode=OneWay}" />
+                                                        <Run Text=" · " />
+                                                        <Run Text="{Binding FormattedSize, Mode=OneWay}" />
+                                                    </TextBlock>
+
+                                                    <Button Grid.Column="2"
+                                                            Style="{StaticResource InlineTextButtonStyle}"
+                                                            Content="✕"
+                                                            Command="{Binding DataContext.RemoveQueuedItemCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                            CommandParameter="{Binding}"
+                                                            Padding="4,0" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Status feedback line -->
+                    <TextBlock Visibility="{Binding StatusMessage, Converter={StaticResource NullToVis}}"
+                               Text="{Binding StatusMessage}"
+                               Margin="0,10,0,0"
+                               FontSize="11.5"
+                               Foreground="{StaticResource AccentGreenBrush}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- MIDDLE HEADER: NEARBY DEVICES / YOUR TRANSFERS + 3 ACTION BUTTONS -->
+        <StackPanel Grid.Row="1" Margin="2,18,2,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding SectionTitle}"
+                               FontFamily="{StaticResource MonoUiFont}"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource SecondaryTextBrush}"
+                               VerticalAlignment="Center" />
+
+                    <Button Visibility="{Binding IsTransfersMode, Converter={StaticResource BoolToVis}}"
+                            Style="{StaticResource DarkPillButtonStyle}"
+                            Command="{Binding OpenFullTransfersCommand}"
+                            Margin="10,0,0,0"
+                            Foreground="{StaticResource AccentGreenBrush}"
+                            FontSize="10.5"
+                            Padding="8,2"
+                            Content="Full view →" />
+                </StackPanel>
+
+                <!-- 3 Rounded Square Action Buttons -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <Button Style="{StaticResource SquareIconButtonStyle}"
+                            Command="{Binding RefreshListCommand}"
+                            Margin="0,0,7,0"
+                            ToolTip="Refresh">
+                        <Path Data="{StaticResource RefreshGeometry}"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.6"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              StrokeLineJoin="Round"
+                              Width="15"
+                              Height="15"
+                              Stretch="Uniform" />
+                    </Button>
+
+                    <Button Style="{StaticResource SquareIconButtonStyle}"
+                            Command="{Binding ToggleListModeCommand}"
+                            Margin="0,0,7,0"
+                            ToolTip="Switch between Nearby Devices and Your Transfers">
+                        <Path Data="{StaticResource GridGeometry}"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.6"
+                              StrokeLineJoin="Round"
+                              Width="14"
+                              Height="14"
+                              Stretch="Uniform" />
+                    </Button>
+
+                    <Button Style="{StaticResource SquareIconButtonStyle}"
+                            Command="{Binding ToggleSearchCommand}"
+                            ToolTip="Search">
+                        <Path Data="{StaticResource SearchGeometry}"
+                              Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                              StrokeThickness="1.6"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              Width="14"
+                              Height="14"
+                              Stretch="Uniform" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- Collapsible Search Input -->
+            <Grid Visibility="{Binding IsSearchOpen, Converter={StaticResource BoolToVis}}"
+                  Margin="0,10,0,2">
+                <TextBox Style="{StaticResource DarkTextBoxStyle}"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         Tag="Search devices or transfers..." />
+                <TextBlock Text="Filter by computer name or file..."
+                           IsHitTestVisible="False"
+                           Margin="13,0,0,0"
+                           VerticalAlignment="Center"
+                           FontSize="12"
+                           Foreground="#6A706C">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding SearchText}" Value="">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+        </StackPanel>
+
+        <!-- MIDDLE CONTENT LIST -->
+        <ScrollViewer Grid.Row="2"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      Margin="0,0,0,10">
+            <StackPanel>
+                <!-- NEARBY DEVICES MODE -->
+                <StackPanel Visibility="{Binding IsDevicesMode, Converter={StaticResource BoolToVis}}">
+                    <ItemsControl ItemsSource="{Binding DevicesVm.Devices}"
+                                  ItemContainerStyle="{StaticResource AnimatedItemContainerStyle}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <ContentControl Content="{Binding}"
+                                                ContentTemplate="{StaticResource DeviceRowTemplate}"
+                                                MouseLeftButtonUp="OnDeviceItemClicked" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Honest LAN scan notice when no remote peers are present yet -->
+                    <Border Visibility="{Binding HasRemotePeers, Converter={StaticResource InvBoolToVis}}"
+                            Margin="2,10,2,4"
+                            Padding="14,12"
+                            CornerRadius="14"
+                            Background="#1B1D1B"
+                            BorderBrush="#2C312C"
+                            BorderThickness="1">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Ellipse Width="7" Height="7" Fill="{StaticResource OnlineStatusBrush}" Margin="0,0,8,0" />
+                                <TextBlock Text="Listening on local network for DROPZONE devices..."
+                                           FontSize="12"
+                                           Foreground="{StaticResource MainTextBrush}" />
+                            </StackPanel>
+                            <TextBlock Text="Launch DROPZONE on another Windows PC on the same LAN to discover it automatically."
+                                       Margin="15,4,0,0"
+                                       FontSize="11"
+                                       Foreground="{StaticResource SecondaryTextBrush}"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- YOUR TRANSFERS MODE (SQLite History) -->
+                <StackPanel Visibility="{Binding IsTransfersMode, Converter={StaticResource BoolToVis}}">
+                    <ItemsControl ItemsSource="{Binding TransfersVm.History}"
+                                  ItemTemplate="{StaticResource TransferHistoryRowTemplate}"
+                                  ItemContainerStyle="{StaticResource AnimatedItemContainerStyle}" />
+
+                    <Border Visibility="{Binding TransfersVm.IsHistoryEmpty, Converter={StaticResource BoolToVis}}"
+                            Margin="2,12,2,4"
+                            Padding="16,18"
+                            CornerRadius="14"
+                            Background="#1B1D1B"
+                            BorderBrush="#2C312C"
+                            BorderThickness="1">
+                        <TextBlock Text="No transfers recorded yet. Sent and received files will appear here."
+                                   FontSize="12"
+                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center" />
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- ACTIVE TRANSFER PROGRESS STRIP -->
+        <ItemsControl Grid.Row="3"
+                      ItemsSource="{Binding TransfersVm.ActiveTransfers}"
+                      Visibility="{Binding TransfersVm.HasActiveTransfers, Converter={StaticResource BoolToVis}}"
+                      Margin="0,0,0,10">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Margin="0,3"
+                            Padding="12,10"
+                            CornerRadius="13"
+                            Background="#1E241F"
+                            BorderBrush="#3F6B48"
+                            BorderThickness="1">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock FontSize="11.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource MainTextBrush}"
+                                           TextTrimming="CharacterEllipsis">
+                                    <Run Text="{Binding DirectionArrow, Mode=OneWay}" />
+                                    <Run Text=" " />
+                                    <Run Text="{Binding PeerDeviceName, Mode=OneWay}" />
+                                    <Run Text=" · " />
+                                    <Run Text="{Binding CurrentFileName, Mode=OneWay}" Foreground="{StaticResource AccentGreenBrush}" />
+                                </TextBlock>
+
+                                <Button Style="{StaticResource InlineTextButtonStyle}"
+                                        Content="Cancel"
+                                        HorizontalAlignment="Right"
+                                        Command="{Binding DataContext.TransfersVm.CancelActiveTransferCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding TransferId}"
+                                        Foreground="#E5999F" />
+                            </Grid>
+
+                            <ProgressBar Style="{StaticResource DropzoneProgressBarStyle}"
+                                         Value="{Binding ProgressPercentage, Mode=OneWay}"
+                                         Maximum="100"
+                                         Margin="0,7,0,5" />
+
+                            <Grid>
+                                <TextBlock Text="{Binding SpeedText}"
+                                           FontSize="10.5"
+                                           Foreground="{StaticResource SecondaryTextBrush}" />
+                                <TextBlock HorizontalAlignment="Right"
+                                           FontSize="10.5"
+                                           Foreground="{StaticResource SecondaryTextBrush}">
+                                    <Run Text="{Binding ProgressPercentage, StringFormat={}{0:0}%, Mode=OneWay}" />
+                                    <Run Text="  " />
+                                    <Run Text="{Binding EtaText, Mode=OneWay}" />
+                                </TextBlock>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- BOTTOM DASHED DROP ZONE -->
+        <Grid Grid.Row="4"
+              x:Name="DropZoneSurface"
+              AllowDrop="True"
+              Cursor="Hand"
+              MouseLeftButtonUp="OnDropZoneClick"
+              RenderTransformOrigin="0.5,0.5">
+            <Grid.RenderTransform>
+                <ScaleTransform x:Name="DropZoneScale" ScaleX="1" ScaleY="1" />
+            </Grid.RenderTransform>
+
+            <Rectangle RadiusX="18" RadiusY="18" Fill="#191B19" IsHitTestVisible="False" />
+            <Rectangle RadiusX="18" RadiusY="18" Fill="{StaticResource DropZoneGlowTopLeft}" IsHitTestVisible="False" />
+            <Rectangle RadiusX="18" RadiusY="18" Fill="{StaticResource DropZoneGlowBottomRight}" IsHitTestVisible="False" />
+
+            <Rectangle x:Name="DropZoneDashedBorder"
+                       RadiusX="18"
+                       RadiusY="18"
+                       Stroke="#4E6B53"
+                       StrokeThickness="1.25"
+                       StrokeDashArray="4 3.5"
+                       IsHitTestVisible="False" />
+
+            <StackPanel HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        IsHitTestVisible="False">
+                <Path Data="{StaticResource CloudUploadGeometry}"
+                      Stroke="{StaticResource AccentGreenBrush}"
+                      StrokeThickness="1.9"
+                      StrokeStartLineCap="Round"
+                      StrokeEndLineCap="Round"
+                      StrokeLineJoin="Round"
+                      Width="32"
+                      Height="26"
+                      Stretch="Uniform"
+                      HorizontalAlignment="Center" />
+
+                <TextBlock Text="Drop files here"
+                           Margin="0,10,0,0"
+                           FontFamily="{StaticResource PrimaryUiFont}"
+                           FontSize="16"
+                           FontWeight="SemiBold"
+                           Foreground="{StaticResource MainTextBrush}"
+                           HorizontalAlignment="Center" />
+
+                <TextBlock Text="or click to select"
+                           Margin="0,3,0,0"
+                           FontFamily="{StaticResource MonoUiFont}"
+                           FontSize="11.5"
+                           Foreground="{StaticResource SecondaryTextBrush}"
+                           HorizontalAlignment="Center" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,170 @@
+<Window x:Class="DROPZONE.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:views="clr-namespace:DROPZONE.Views"
+        xmlns:vm="clr-namespace:DROPZONE.ViewModels"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
+        Title="DROPZONE"
+        Width="450"
+        Height="730"
+        MinWidth="410"
+        MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="CanResize"
+        Icon="Resources/Icons/Dropzone.ico"
+        StateChanged="OnWindowStateChanged">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="54"
+                      CornerRadius="26"
+                      GlassFrameThickness="0"
+                      ResizeBorderThickness="6"
+                      UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Border x:Name="OuterShell"
+            Margin="6"
+            CornerRadius="26"
+            Background="{StaticResource BgBrush}"
+            BorderBrush="#2E332E"
+            BorderThickness="1">
+        <Border.Effect>
+            <DropShadowEffect Color="#000000" BlurRadius="22" ShadowDepth="4" Opacity="0.55" />
+        </Border.Effect>
+
+        <Grid>
+            <Grid x:Name="InnerContentGrid"
+                  SizeChanged="OnInnerContentSizeChanged">
+                <!-- Ambient Green Lighting Layers -->
+                <Border Background="{StaticResource AmbientGlowRightBrush}" IsHitTestVisible="False" />
+                <Border Background="{StaticResource AmbientGlowBottomBrush}" IsHitTestVisible="False" />
+
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="56" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- CUSTOM TITLE BAR -->
+                    <Grid Grid.Row="0" Margin="20,6,14,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Left: Green Circle Logo + DROPZONE Title -->
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Width="28"
+                                    Height="28"
+                                    CornerRadius="14"
+                                    Background="{StaticResource GreenAccentGradient}">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="#8CF5A1" BlurRadius="10" ShadowDepth="0" Opacity="0.25" />
+                                </Border.Effect>
+                                <Path Data="{StaticResource DropzoneSwapGeometry}"
+                                      Stroke="#151915"
+                                      StrokeThickness="2"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      StrokeLineJoin="Round"
+                                      Width="15"
+                                      Height="15"
+                                      Stretch="Uniform" />
+                            </Border>
+
+                            <TextBlock Text="DROPZONE"
+                                       Margin="11,0,0,0"
+                                       FontFamily="{StaticResource MonoUiFont}"
+                                       FontSize="14.5"
+                                       FontWeight="Bold"
+                                       Foreground="{StaticResource MainTextBrush}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <!-- Right: Settings Gear + Min / Max / Close -->
+                        <StackPanel Grid.Column="1"
+                                    Orientation="Horizontal"
+                                    VerticalAlignment="Center">
+                            <Button Style="{StaticResource WindowControlButtonStyle}"
+                                    Command="{Binding NavigateCommand}"
+                                    CommandParameter="Settings"
+                                    ToolTip="Settings"
+                                    Margin="0,0,4,0">
+                                <Path Data="{StaticResource SettingsGeometry}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.45"
+                                      StrokeLineJoin="Round"
+                                      Width="13.5"
+                                      Height="13.5"
+                                      Stretch="Uniform" />
+                            </Button>
+
+                            <Button Style="{StaticResource WindowControlButtonStyle}"
+                                    Click="OnMinimizeClick"
+                                    ToolTip="Minimize">
+                                <Path Data="{StaticResource MinimizeGeometry}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.4"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      Width="11"
+                                      Height="11"
+                                      Stretch="Uniform" />
+                            </Button>
+
+                            <Button Style="{StaticResource WindowControlButtonStyle}"
+                                    Click="OnMaximizeRestoreClick"
+                                    ToolTip="Maximize / Restore">
+                                <Path Data="{StaticResource MaximizeGeometry}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.3"
+                                      StrokeLineJoin="Round"
+                                      Width="10"
+                                      Height="10"
+                                      Stretch="Uniform" />
+                            </Button>
+
+                            <Button Style="{StaticResource CloseWindowControlButtonStyle}"
+                                    Click="OnCloseClick"
+                                    ToolTip="Close">
+                                <Path Data="{StaticResource CloseGeometry}"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.4"
+                                      StrokeStartLineCap="Round"
+                                      StrokeEndLineCap="Round"
+                                      Width="10"
+                                      Height="10"
+                                      Stretch="Uniform" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- MAIN CONTENT AREA -->
+                    <Grid Grid.Row="1">
+                        <views:HomeView DataContext="{Binding HomeVm}"
+                                        Visibility="{Binding DataContext.IsHomePage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}" />
+
+                        <views:DeviceSelectionView x:Name="DeviceSelectionViewControl"
+                                                   DataContext="{Binding DeviceVm}"
+                                                   Visibility="{Binding DataContext.IsDevicesPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"
+                                                   BackRequested="OnSubViewBackRequested" />
+
+                        <views:TransferView x:Name="TransferViewControl"
+                                            DataContext="{Binding TransferVm}"
+                                            Visibility="{Binding DataContext.IsTransfersPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}"
+                                            BackRequested="OnSubViewBackRequested" />
+
+                        <views:SettingsView DataContext="{Binding SettingsVm}"
+                                            Visibility="{Binding DataContext.IsSettingsPage, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVis}}" />
+                    </Grid>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

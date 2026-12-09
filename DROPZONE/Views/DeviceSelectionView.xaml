@@ -1,0 +1,82 @@
+<UserControl x:Class="DROPZONE.Views.DeviceSelectionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:vm="clr-namespace:DROPZONE.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:DeviceViewModel}"
+             Style="{StaticResource PageFadeStyle}">
+
+    <Grid Margin="18,8,18,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Button Style="{StaticResource SquareIconButtonStyle}"
+                    Click="OnBackClick"
+                    ToolTip="Back to Home">
+                <Path Data="{StaticResource BackArrowGeometry}"
+                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                      StrokeThickness="1.7"
+                      StrokeStartLineCap="Round"
+                      StrokeEndLineCap="Round"
+                      Width="14"
+                      Height="14"
+                      Stretch="Uniform" />
+            </Button>
+
+            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                <TextBlock Text="Select recipient"
+                           FontFamily="{StaticResource DisplaySerifFont}"
+                           FontSize="20"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource MainTextBrush}" />
+                <TextBlock Text="Choose an online DROPZONE computer"
+                           FontSize="11.5"
+                           Foreground="{StaticResource SecondaryTextBrush}" />
+            </StackPanel>
+
+            <Button Grid.Column="2"
+                    Style="{StaticResource SquareIconButtonStyle}"
+                    Command="{Binding RefreshCommand}"
+                    ToolTip="Refresh network discovery">
+                <Path Data="{StaticResource RefreshGeometry}"
+                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                      StrokeThickness="1.6"
+                      StrokeStartLineCap="Round"
+                      StrokeEndLineCap="Round"
+                      Width="15"
+                      Height="15"
+                      Stretch="Uniform" />
+            </Button>
+        </Grid>
+
+        <TextBox Grid.Row="1"
+                 Style="{StaticResource DarkTextBoxStyle}"
+                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                 Margin="0,0,0,12" />
+
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Devices}"
+                          ItemContainerStyle="{StaticResource AnimatedItemContainerStyle}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <ContentControl Content="{Binding}"
+                                        ContentTemplate="{StaticResource DeviceRowTemplate}"
+                                        MouseLeftButtonUp="OnDeviceClick" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

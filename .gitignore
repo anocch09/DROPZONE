@@ -1,0 +1,34 @@
+# Build & publish outputs
+bin/
+obj/
+publish/
+Installer/output/
+TestResults/
+
+# Visual Studio / IDE user state
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Local runtime databases & user data
+*.db
+*.db-shm
+*.db-wal
+
+# Certificates, private keys, and secrets (NEVER commit)
+*.pfx
+*.p12
+*.cer
+*.crt
+*.der
+*.pem
+*.key
+*.pvk
+*.spc
+*.snk
+secrets/
+*.env
+.env.*
+signing.local.ps1

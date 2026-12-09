@@ -1,0 +1,167 @@
+<UserControl x:Class="DROPZONE.Views.TransferView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:vm="clr-namespace:DROPZONE.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=vm:TransferViewModel}"
+             Style="{StaticResource PageFadeStyle}">
+
+    <Grid Margin="18,8,18,18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Grid.Row="0" Margin="0,0,0,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Button Style="{StaticResource SquareIconButtonStyle}"
+                    Click="OnBackClick"
+                    ToolTip="Back to Home">
+                <Path Data="{StaticResource BackArrowGeometry}"
+                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                      StrokeThickness="1.7"
+                      StrokeStartLineCap="Round"
+                      StrokeEndLineCap="Round"
+                      Width="14"
+                      Height="14"
+                      Stretch="Uniform" />
+            </Button>
+
+            <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                <TextBlock Text="Your transfers"
+                           FontFamily="{StaticResource DisplaySerifFont}"
+                           FontSize="20"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource MainTextBrush}" />
+                <TextBlock Text="Encrypted local transfer history"
+                           FontSize="11.5"
+                           Foreground="{StaticResource SecondaryTextBrush}" />
+            </StackPanel>
+
+            <Button Grid.Column="2"
+                    Style="{StaticResource DarkPillButtonStyle}"
+                    Command="{Binding ClearHistoryCommand}"
+                    Content="Clear"
+                    Padding="10,6" />
+        </Grid>
+
+        <!-- Search -->
+        <TextBox Grid.Row="1"
+                 Style="{StaticResource DarkTextBoxStyle}"
+                 Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                 Margin="0,0,0,10" />
+
+        <!-- Filter Pills -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,12">
+            <Button Style="{StaticResource DarkPillButtonStyle}"
+                    Command="{Binding SetFilterCommand}"
+                    CommandParameter="All"
+                    Content="All"
+                    Margin="0,0,6,0" />
+            <Button Style="{StaticResource DarkPillButtonStyle}"
+                    Command="{Binding SetFilterCommand}"
+                    CommandParameter="Completed"
+                    Content="Completed"
+                    Margin="0,0,6,0" />
+            <Button Style="{StaticResource DarkPillButtonStyle}"
+                    Command="{Binding SetFilterCommand}"
+                    CommandParameter="Received"
+                    Content="Received"
+                    Margin="0,0,6,0" />
+            <Button Style="{StaticResource DarkPillButtonStyle}"
+                    Command="{Binding SetFilterCommand}"
+                    CommandParameter="Sent"
+                    Content="Sent" />
+        </StackPanel>
+
+        <!-- Active Transfers -->
+        <ItemsControl Grid.Row="3"
+                      ItemsSource="{Binding ActiveTransfers}"
+                      Visibility="{Binding HasActiveTransfers, Converter={StaticResource BoolToVis}}"
+                      Margin="0,0,0,10">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Margin="0,3"
+                            Padding="12,10"
+                            CornerRadius="13"
+                            Background="#1E241F"
+                            BorderBrush="#3F6B48"
+                            BorderThickness="1">
+                        <StackPanel>
+                            <Grid>
+                                <TextBlock FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource MainTextBrush}">
+                                    <Run Text="{Binding DirectionArrow, Mode=OneWay}" />
+                                    <Run Text=" " />
+                                    <Run Text="{Binding PeerDeviceName, Mode=OneWay}" />
+                                </TextBlock>
+                                <Button Style="{StaticResource InlineTextButtonStyle}"
+                                        Content="Cancel"
+                                        HorizontalAlignment="Right"
+                                        Command="{Binding DataContext.CancelActiveTransferCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding TransferId}"
+                                        Foreground="#E5999F" />
+                            </Grid>
+                            <TextBlock Text="{Binding CurrentFileName}"
+                                       FontSize="11"
+                                       Foreground="{StaticResource AccentGreenBrush}"
+                                       Margin="0,3,0,6" />
+                            <ProgressBar Style="{StaticResource DropzoneProgressBarStyle}"
+                                         Value="{Binding ProgressPercentage, Mode=OneWay}"
+                                         Maximum="100" />
+                            <Grid Margin="0,5,0,0">
+                                <TextBlock Text="{Binding SpeedText}"
+                                           FontSize="10.5"
+                                           Foreground="{StaticResource SecondaryTextBrush}" />
+                                <TextBlock HorizontalAlignment="Right"
+                                           FontSize="10.5"
+                                           Foreground="{StaticResource SecondaryTextBrush}"
+                                           Text="{Binding EtaText}" />
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- SQLite History List -->
+        <ScrollViewer Grid.Row="4" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <ItemsControl ItemsSource="{Binding History}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <ContentControl Content="{Binding}"
+                                            ContentTemplate="{StaticResource TransferHistoryRowTemplate}"
+                                            MouseLeftButtonUp="OnTransferRowClicked"
+                                            ToolTip="Click to open destination folder" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Border Visibility="{Binding IsHistoryEmpty, Converter={StaticResource BoolToVis}}"
+                        Padding="18"
+                        CornerRadius="14"
+                        Background="#1B1D1B"
+                        BorderBrush="#2C312C"
+                        BorderThickness="1">
+                    <TextBlock Text="No transfers matching your filter."
+                               FontSize="12"
+                               Foreground="{StaticResource SecondaryTextBrush}"
+                               TextAlignment="Center" />
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

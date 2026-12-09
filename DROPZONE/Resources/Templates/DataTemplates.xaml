@@ -1,0 +1,261 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:models="clr-namespace:DROPZONE.Models"
+                    xmlns:conv="clr-namespace:DROPZONE.Converters">
+
+    <conv:BoolToVisibilityConverter x:Key="BoolToVis" />
+    <conv:BoolToVisibilityConverter x:Key="InvBoolToVis" Invert="True" />
+    <conv:NullToVisibilityConverter x:Key="NullToVis" />
+    <conv:ByteSizeConverter x:Key="ByteSizeConv" />
+    <conv:DevicePaletteToBrushConverter x:Key="DevicePaletteConv" />
+    <conv:TransferStatusToBrushConverter x:Key="TransferStatusBrushConv" />
+    <conv:RelativeTimeConverter x:Key="RelativeTimeConv" />
+
+    <!-- Device Row DataTemplate (Matches Screenshot 1:1) -->
+    <DataTemplate x:Key="DeviceRowTemplate" DataType="{x:Type models:Device}">
+        <Border x:Name="RowCard"
+                Margin="0,4"
+                Padding="10,9"
+                CornerRadius="14"
+                Background="Transparent"
+                BorderBrush="Transparent"
+                BorderThickness="1"
+                Cursor="Hand">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Rounded Square Tinted Device Badge -->
+                <Border Width="42"
+                        Height="42"
+                        CornerRadius="12"
+                        Background="{Binding AccentPaletteKey, Converter={StaticResource DevicePaletteConv}, ConverterParameter=Background}"
+                        BorderBrush="{Binding AccentPaletteKey, Converter={StaticResource DevicePaletteConv}, ConverterParameter=Border}"
+                        BorderThickness="1">
+                    <Path x:Name="DeviceGlyph"
+                          Data="{StaticResource MonitorGeometry}"
+                          Stroke="{Binding AccentPaletteKey, Converter={StaticResource DevicePaletteConv}, ConverterParameter=Foreground}"
+                          StrokeThickness="1.7"
+                          StrokeStartLineCap="Round"
+                          StrokeEndLineCap="Round"
+                          StrokeLineJoin="Round"
+                          Width="20"
+                          Height="20"
+                          Stretch="Uniform" />
+                </Border>
+
+                <!-- Device Name & OS + Status -->
+                <StackPanel Grid.Column="1"
+                            Margin="14,0,10,0"
+                            VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}"
+                               FontFamily="{StaticResource MonoUiFont}"
+                               FontSize="13.5"
+                               FontWeight="SemiBold"
+                               Foreground="{StaticResource MainTextBrush}"
+                               TextTrimming="CharacterEllipsis" />
+
+                    <StackPanel Orientation="Horizontal"
+                                Margin="0,3,0,0"
+                                VerticalAlignment="Center">
+                        <TextBlock Text="{Binding SubtitleText}"
+                                   FontFamily="{StaticResource PrimaryUiFont}"
+                                   FontSize="11.5"
+                                   Foreground="{StaticResource SecondaryTextBrush}" />
+
+                        <!-- Green dot + Available (only for remote devices) -->
+                        <StackPanel Orientation="Horizontal"
+                                    Margin="8,0,0,0"
+                                    VerticalAlignment="Center"
+                                    Visibility="{Binding IsLocalDevice, Converter={StaticResource InvBoolToVis}}">
+                            <Ellipse x:Name="StatusDot"
+                                     Width="6"
+                                     Height="6"
+                                     Margin="0,1,6,0"
+                                     Fill="{StaticResource OnlineStatusBrush}" />
+                            <TextBlock Text="{Binding StatusText}"
+                                       FontFamily="{StaticResource PrimaryUiFont}"
+                                       FontSize="11.5"
+                                       Foreground="{StaticResource SecondaryTextBrush}" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Right Indicator: "You" Pill or Double Checkmark -->
+                <Grid Grid.Column="2" VerticalAlignment="Center">
+                    <Border Visibility="{Binding IsLocalDevice, Converter={StaticResource BoolToVis}}"
+                            Background="#1E3022"
+                            BorderBrush="#325138"
+                            BorderThickness="1"
+                            CornerRadius="12"
+                            Padding="12,4">
+                        <TextBlock Text="You"
+                                   FontFamily="{StaticResource PrimaryUiFont}"
+                                   FontSize="11.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource OnlineStatusBrush}" />
+                    </Border>
+
+                    <Path x:Name="CheckPath"
+                          Visibility="{Binding IsLocalDevice, Converter={StaticResource InvBoolToVis}}"
+                          Data="{StaticResource DoubleCheckGeometry}"
+                          Stroke="#8A918D"
+                          StrokeThickness="1.7"
+                          StrokeStartLineCap="Round"
+                          StrokeEndLineCap="Round"
+                          StrokeLineJoin="Round"
+                          Width="17"
+                          Height="14"
+                          Stretch="Uniform"
+                          Margin="0,0,4,0" />
+                </Grid>
+            </Grid>
+        </Border>
+
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Kind}" Value="Laptop">
+                <Setter TargetName="DeviceGlyph" Property="Data" Value="{StaticResource LaptopGeometry}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsOnline}" Value="False">
+                <Setter TargetName="StatusDot" Property="Fill" Value="#636864" />
+                <Setter TargetName="RowCard" Property="Opacity" Value="0.65" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                <Setter TargetName="RowCard" Property="Background" Value="#202A22" />
+                <Setter TargetName="RowCard" Property="BorderBrush" Value="#54A86B" />
+                <Setter TargetName="CheckPath" Property="Stroke" Value="#8CF5A1" />
+            </DataTrigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="RowCard" Property="Background" Value="#212421" />
+            </Trigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <!-- Transfer History Row DataTemplate (SQLite-backed) -->
+    <DataTemplate x:Key="TransferHistoryRowTemplate" DataType="{x:Type models:Transfer}">
+        <Border x:Name="TransferRowCard"
+                Margin="0,4"
+                Padding="10,9"
+                CornerRadius="14"
+                Background="#1B1D1B"
+                BorderBrush="#2A2D2A"
+                BorderThickness="1">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Direction Icon Badge -->
+                <Border x:Name="DirectionBadge"
+                        Width="40"
+                        Height="40"
+                        CornerRadius="12"
+                        Background="#1E3022"
+                        BorderBrush="#35583D"
+                        BorderThickness="1">
+                    <Path x:Name="DirectionIcon"
+                          Data="{StaticResource ReceiveArrowGeometry}"
+                          Stroke="#8CF5A1"
+                          StrokeThickness="1.8"
+                          StrokeStartLineCap="Round"
+                          StrokeEndLineCap="Round"
+                          StrokeLineJoin="Round"
+                          Width="16"
+                          Height="16"
+                          Stretch="Uniform" />
+                </Border>
+
+                <!-- Device Name, File/Folder Name, Additional Files, Status -->
+                <StackPanel Grid.Column="1"
+                            Margin="12,0,10,0"
+                            VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding PeerDeviceName}"
+                                   FontFamily="{StaticResource MonoUiFont}"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   Foreground="{StaticResource MainTextBrush}"
+                                   TextTrimming="CharacterEllipsis" />
+                        <Border Visibility="{Binding HasAdditionalFiles, Converter={StaticResource BoolToVis}}"
+                                Margin="8,0,0,0"
+                                Background="#262A26"
+                                BorderBrush="#3B403B"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="6,1">
+                            <TextBlock Text="{Binding AdditionalFilesLabel}"
+                                       FontSize="10.5"
+                                       Foreground="{StaticResource AccentGreenBrush}" />
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal"
+                                Margin="0,3,0,0"
+                                VerticalAlignment="Center">
+                        <TextBlock Text="{Binding PrimaryItemName}"
+                                   FontSize="11.5"
+                                   Foreground="{StaticResource MainTextBrush}"
+                                   Opacity="0.86"
+                                   MaxWidth="150"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="  ·  "
+                                   FontSize="11.5"
+                                   Foreground="{StaticResource SecondaryTextBrush}" />
+                        <Ellipse Width="6"
+                                 Height="6"
+                                 Margin="0,1,5,0"
+                                 Fill="{Binding Status, Converter={StaticResource TransferStatusBrushConv}}" />
+                        <TextBlock Text="{Binding StatusLabel}"
+                                   FontSize="11.5"
+                                   Foreground="{StaticResource SecondaryTextBrush}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Right: Size + Time + Completion Checkmark -->
+                <StackPanel Grid.Column="2"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <TextBlock Text="{Binding TotalBytes, Converter={StaticResource ByteSizeConv}}"
+                                   FontSize="11"
+                                   Foreground="{StaticResource SecondaryTextBrush}"
+                                   Margin="0,0,8,0" />
+                        <Path x:Name="CompletionCheck"
+                              Data="{StaticResource DoubleCheckGeometry}"
+                              Stroke="{Binding Status, Converter={StaticResource TransferStatusBrushConv}}"
+                              StrokeThickness="1.7"
+                              StrokeStartLineCap="Round"
+                              StrokeEndLineCap="Round"
+                              Width="15"
+                              Height="12"
+                              Stretch="Uniform" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding CreatedAtUtc, Converter={StaticResource RelativeTimeConv}}"
+                               FontSize="10.5"
+                               Foreground="#7A807C"
+                               HorizontalAlignment="Right"
+                               Margin="0,3,0,0" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Direction}" Value="Sent">
+                <Setter TargetName="DirectionIcon" Property="Data" Value="{StaticResource SendArrowGeometry}" />
+                <Setter TargetName="DirectionBadge" Property="Background" Value="#202B35" />
+                <Setter TargetName="DirectionBadge" Property="BorderBrush" Value="#3A5165" />
+                <Setter TargetName="DirectionIcon" Property="Stroke" Value="#7EB6DB" />
+            </DataTrigger>
+            <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="TransferRowCard" Property="Background" Value="#222522" />
+                <Setter TargetName="TransferRowCard" Property="BorderBrush" Value="#3B423B" />
+            </Trigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+</ResourceDictionary>
